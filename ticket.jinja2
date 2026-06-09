@@ -1,306 +1,257 @@
 <!doctype html>
 <html>
-  <head>
+
+<head>
     <meta charset="utf-8" />
     <meta name="wkhtmltopdf" content="margin=0" />
     <title>Билет</title>
     <style>
-      @font-face {
-        font-family: "Manrope Bold";
-        src: url("{{ request.registry.settings.host_url }}/static/fonts/Manrope-Bold.ttf");
-        font-weight: 700;
-        font-style: normal;
-      }
+        @font-face {
+            font-family: "Manrope Bold";
+            src: url("{{ request.registry.settings.host_url }}/static/fonts/Manrope-Bold.ttf");
+            font-weight: 700;
+            font-style: normal;
+        }
 
-      body {
-        margin: 0;
-        font-family: "Manrope Bold";
-        font-weight: 700;
-        color: #000;
-      }
+        body {
+            margin: 0;
+            font-family: "Manrope Bold";
+            font-weight: 700;
+            color: #393551;
+        }
 
-      .wrap {
-        position: absolute;
-        width: 794px;
-        height: 1123px;
-        overflow: hidden;
-      }
 
-      .bg {
-        width: 100%;
-      }
+        .wrap {
+            position: absolute;
+            width: 794px;
+            height: 1123px;
+            overflow: hidden;
+        }
 
-      .text-primary {
-        font-size: 16px;
-        line-height: 20px;
-      }
+        .bg {
+            width: 100%;
+        }
 
-      .text-secondary {
-        font-size: 15.5px;
-        line-height: 15.5px;
-      }
+        .bg-template {
+            width: 100%;
+            pointer-events: none;
+            position: absolute;
+            z-index: 100;
+            top: 0;
+            left: 0;
+            opacity: 0.3;
+        }
 
-      .barcode-number {
-        position: absolute;
-        bottom: 15px;
-        right: 235px;
-        font-size: 7.3px;
-      }
+        .qrcode {
+            width: 100%;
+            height: 100%;
+        }
 
-      .ticket-serial-number {
-        position: absolute;
-        bottom: 15px;
-        left: 349px;
-        font-size: 7.3px;
-      }
+        .qrcode-box {
+            position: absolute;
+            bottom: 88px;
+            right: 42px;
+            width: 99px;
+            height: 99px;
+            background-color: #fff;
+        }
 
-      .qrcode-box {
-        position: absolute;
-        top: 935px;
-        right: 42px;
-        width: 99px;
-        height: 99px;
-        background-color: #fff;
-      }
+        .barcode {
+            width: 100%;
+            height: 100%;
+        }
 
-      .qrcode {
-        width: 100%;
-        height: 100%;
-      }
+        .barcode-box {
+            position: absolute;
+            overflow: hidden;
+            background-color: #fff;
+            -webkit-transform: rotate(-90deg);
+            -webkit-transform-origin: left top;
+            top: 455px;
+            left: 42px;
+            width: 187px;
+            height: 99px;
+        }
 
-      .barcode-box {
-        position: absolute;
-        top: 990px;
-        left: 354px;
-        width: 200px;
-        height: 99px;
-        overflow: hidden;
-        background-color: #fff;
-      }
+        .font-1 {
+            text-transform: uppercase;
+            font-size: 8px;
+            line-height: 10px;
+        }
 
-      .barcode {
-        width: 100%;
-        height: 100%;
-      }
+        .font-2 {
+            text-transform: uppercase;
+            font-size: 10px;
+            line-height: 10px;
+        }
 
-      .big.barcode-box {
-        -webkit-transform: rotate(-90deg);
-        -webkit-transform-origin: left top;
-        top: 456px;
-        left: 42px;
-        width: 188px;
-        height: 99px;
-      }
+        .font-3 {
+            text-transform: uppercase;
+            font-size: 14px;
+            line-height: 15px;
+        }
 
-      .big.barcode-number {
-        bottom: 623px;
-        left: 31px;
-        font-size: 10.3px;
-        text-transform: uppercase;
-      }
+        .font-4 {
+            text-transform: uppercase;
+            font-size: 17px;
+            line-height: 1;
+        }
 
-      .big.ticket-serial-number {
-        bottom: 636px;
-        left: 31px;
-        font-size: 10.3px;
-        text-transform: uppercase;
-      }
+        .order-info {
+            max-width: 200px;
+            position: absolute;
+            left: 31px;
+            top: 49px;
+        }
 
-      .start-date {
-        font-size: 18px;
-        margin-top: 3px;
-      }
+        .order-number {
+            margin-bottom: 30px;
+        }
 
-      .place {
-        line-height: 18px;
-        font-size: 17.5px;
-        margin-top: 9px;
-      }
+        .order-price {
+            margin-bottom: 32px;
+        }
 
-      .address {
-        margin-top: 4px;
-        line-height: 8px;
-        font-size: 10.5px;
-      }
+        .set-title {
+            margin-bottom: 10px;
+        }
 
-      .org-legal-info {
-        font-size: 7.5px;
-        line-height: 7px;
-      }
+        .discount-refund {
+            max-width: 219px;
+            position: absolute;
+            right: 30px;
+            top: 346px;
+            text-align: right;
+        }
 
-      .print-time {
-        font-size: 8px;
-        line-height: 10px;
-      }
+        .lk-link {
+            color: inherit;
+        }
 
-      .discount-refund {
-        text-align: right;
-        text-transform: uppercase;
-        position: absolute;
-        top: 360px;
-        right: 32px;
-        width: 218px;
-        line-height: 10px;
-        font-size: 8px;
-      }
+        .bottom-box {
+            position: absolute;
+            left: 147px;
+            width: 500px;
+            bottom: 29px;
+            text-align: center;
+        }
 
-      .block-main {
-        position: absolute;
-        top: 957px;
-        left: 31px;
-        text-transform: uppercase;
-        width: 330px;
-        font-size: 15.5px;
-        line-height: 15.5px;
-      }
+        .ticket-serial-number {
+            position: absolute;
+            left: 32px;
+            top: 474px;
+        }
 
-      .block-price-set {
-        font-size: 12.5px;
-        line-height: 12.5px;
-        text-transform: uppercase;
-        position: absolute;
-        top: 97px;
-        left: 32px;
-        width: 220px;
-      }
+        .barcode-number {
+            position: absolute;
+            left: 32px;
+            top: 487px;
+        }
 
-      .order-info {
-        position: absolute;
-        top: 47px;
-        left: 32px;
-        width: 185px;
-      }
+        .event-info {
+            position: absolute;
+            left: 32px;
+            top: 959px;
+            max-width: 320px;
+        }
 
-      .lk-link {
-        color: #000;
-      }
+        .event-date {
+            margin-bottom: 2px;
+        }
 
-      .order-number {
-        font-size: 13px;
-        letter-spacing: -0.3px;
-      }
+        .event-time {
+            margin-bottom: 11px;
+        }
 
-      .set-title {
-        margin-top: 30px;
-        line-height: 16px;
-      }
-
-      .seat-tariff {
-        margin-top: 10px;
-        line-height: 15px;
-      }
-
-      .start-time {
-        margin-top: 4px;
-        font-size: 12.5px;
-      }
-      .bottom-box {
-        text-align: center;
-        position: absolute;
-        width: 580px;
-        left: 107px;
-        top: 1063px;
-        text-transform: uppercase;
-      }
-      .powerdby {
-        font-size: 7.5px;
-      }
-
-      .bg-template {
-  width: 100%;
-  pointer-events: none;
-  position: absolute;
-  z-index: 100;
-  top: 0;
-  left: 0;
-  opacity: 0.3;
-}
+        .event-place {
+            margin-bottom: 4px;
+        }
     </style>
-  </head>
+</head>
 
-  <body>
+<body>
     <div class="wrap">
-      <img class="bg" src="{{ request.registry.settings.host_url }}/static/images/6309d8e145278469c81e98e3.png" />
-      <img class="bg bg-template"
-        src="{{ request.registry.settings.host_url }}/static/images/6309d8e145278469c81e98e3-example.png" />
-      <div class="block-price-set">
-        <div>
-          {% if order.settings.invitation %}ПРИГЛАШЕНИЕ{% elif not ticket_price
-          %}БЕСПЛАТНО{% else %}{{ ticket_price|money_stringify }}{% endif %}
-        </div>
-        <div class="set-title">
-          {{ ticket.set.name|dumb_i18n("ru") }}
-        </div>
-        <div class="seat-tariff">
-          {% if ticket.seat %} РЯД {{ ticket.seat.row }}, МЕСТО {{
-          ticket.seat.number }} {% endif %} {% if tariff_name %}
-          <br />
-          ТАРИФ:{{ tariff_name|dumb_i18n("ru") }} {% endif %}
-        </div>
-        <div></div>
-      </div>
-      <div class="text-secondary block-main">
-        <div class="start-date">
-          {{ order.event.lifetime.start | format_datetime('{:%-d %B %Y}',
-          order.event.d.timezone, "ru") }}
+        <img class="bg" src="{{ request.registry.settings.host_url }}/static/images/63ca500a1b2722f1fee1cb48-new.png" />
+
+        <div class="order-info font-3">
+            <div class="order-number"> Заказ №{{ order.number }}</div>
+            <div class="order-price">
+                {% if order.settings.invitation %}ПРИГЛАШЕНИЕ{% elif not ticket_price
+                %}БЕСПЛАТНО{% else %}{{ ticket_price|money_stringify }}{% endif %}
+            </div>
+            <div class="order-set">
+                <div class="set-title">{{ ticket.set.name|dumb_i18n("ru") }}</div>
+                <div class="seat-tariff">
+                    {% if ticket.seat %} РЯД {{ ticket.seat.row }}, МЕСТО {{
+                    ticket.seat.number }} {% endif %} {% if tariff_name %}
+                    <br />
+                    ТАРИФ:{{ tariff_name|dumb_i18n("ru") }} {% endif %}
+                </div>
+                <div></div>
+            </div>
         </div>
 
-        <div class="start-time">
-          НАЧАЛО В {{ order.event.lifetime.start | format_datetime('{: %H:%M}',
-          order.event.d.timezone, "ru") }}
+        <div class="event-info">
+            <div class="event-date font-4">
+                {{ order.event.lifetime.start | format_datetime('{:%-d %B %Y}',
+                order.event.d.timezone, "ru") }}
+            </div>
+
+            <div class="event-time font-3">
+                НАЧАЛО В {{ order.event.lifetime.start | format_datetime('{: %H:%M}',
+                order.event.d.timezone, "ru") }}
+            </div>
+
+            <div class="event-place font-4">{{ order.event.venue.name|dumb_i18n('ru') }}</div>
+
+            <div class="event-adress font-2">АДРЕС: {{ order.event.venue.city.name.get(lang,
+                order.event.venue.city.name.get('ru','')) }}, {{
+                order.event.venue.address|dumb_i18n(lang) }}.
+            </div>
         </div>
 
-        <div class="place">{{ order.event.venue.name|dumb_i18n('ru') }}</div>
-        <div class="address">АДРЕС: {{ order.event.venue.city.name.get(lang,
-          order.event.venue.city.name.get('ru','')) }}, {{
-          order.event.venue.address|dumb_i18n(lang) }}.
+        <div class="discount-refund font-1">
+            {% if ticket.order.vars.find_ticket_info(ticket.id).discount and not
+            order.settings.invitation %}
+
+            Этот билет куплен со скидкой {{
+            ticket.order.vars.find_ticket_info(ticket.id).discount | money_stringify
+            }} и вернуть деньги за него получится только в случае отмены или
+            переноса мероприятия. В соответствии с ФЗ №193 от 18.07.2019
+
+            {% endif %} {% if not
+            ticket.order.vars.find_ticket_info(ticket.id).discount and not
+            order.settings.invitation %}
+
+            ОФОРМИТЬ ВОЗВРАТ<br />
+            <a class="lk-link" href="https://customer.ticketscloud.com">customer.ticketscloud.com</a>
+
+            {% endif %}
         </div>
-      </div>
-      <div class="order-info">
-        <div class="text-primary order-number">ЗАКАЗ №{{ order.number }}</div>
-      </div>
-      {% if ticket.order.vars.find_ticket_info(ticket.id).discount and not
-      order.settings.invitation %}
-      <div class="text-secondary discount-refund">
-        Этот билет куплен со скидкой {{
-        ticket.order.vars.find_ticket_info(ticket.id).discount | money_stringify
-        }} и вернуть деньги за него получится только в случае отмены или
-        переноса мероприятия. В соответствии с ФЗ №193 от 18.07.2019
-      </div>
-      {% endif %} {% if not
-      ticket.order.vars.find_ticket_info(ticket.id).discount and not
-      order.settings.invitation %}
-      <div class="text-secondary discount-refund-box discount-refund">
-        <div>ОФОРМИТЬ ВОЗВРАТ:</div>
-        <div class="lk-link">customer.ticketscloud.com</div>
-      </div>
-      {% endif %}
 
-      <div class="bottom-box">
-        <div class="powerdby">Powered by Ticketscloud www.ticketscloud.com</div>
-
-        <div class="org-legal-info">
-          Организатор {{ legal.detail.name|dumb_i18n("ru") }}, {{
-          legal.detail.address|dumb_i18n("ru") }} ИНН {{ legal.detail.inn }},
-          ОГРН {{ legal.detail.ogrn }}
+        <div class="bottom-box font-1">
+            <div class="poweredby">Powered by Ticketscloud www.ticketscloud.com</div>
+            <div class="org-legal-info">
+                Организатор {{ legal.detail.name|dumb_i18n("ru") }}, {{
+                legal.detail.address|dumb_i18n("ru") }} ИНН {{ legal.detail.inn }},
+                ОГРН {{ legal.detail.ogrn }}
+            </div>
+            <div class="print-time">
+                ВРЕМЯ ПЕЧАТИ: {{ order.created_at.strftime('%d.%m.%Y %H:%M') }}
+            </div>
         </div>
-        <div class="print-time">
-          ВРЕМЯ ПЕЧАТИ: {{ order.created_at.strftime('%d.%m.%Y %H:%M') }}
+
+        <div class="qrcode-box">
+            <img class="qrcode" src="{{ qrcode }}" alt="qrcode" />
         </div>
-      </div>
 
-      <div class="qrcode-box">
-        <img class="qrcode" src="{{ qrcode }}" alt="qrcode" />
-      </div>
+        <div class="barcode-box">
+            <img class="barcode" src="{{ ticket|gen_barcode(False) }}" alt="barcode" />
+        </div>
 
-      <div class="barcode-box big">
-        <img class="barcode" src="{{ ticket|gen_barcode(False) }}" alt="barcode" />
-      </div>
-
-      <div class="text-secondary barcode-number big">{{ ticket.barcode }}</div>
-      <div class="text-secondary ticket-serial-number big">
-        Серия {{ ticket.serial }} №{{ ticket.number }}
-      </div>
+        <div class="ticket-serial-number font-2">Серия {{ ticket.serial }} №{{ ticket.number }} </div>
+        <div class="barcode-number font-2">{{ ticket.barcode }}</div>
     </div>
-  </body>
+</body>
+
 </html>

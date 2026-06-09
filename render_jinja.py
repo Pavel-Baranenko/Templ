@@ -54,6 +54,13 @@ MONTH_NAMES = {
     ]
 }
 
+CITY_NAMES = {
+    'Moscow':{
+        'ru':"Москва",
+        'en':"Moscow"
+    }
+}
+
 
 def format_datetime(dt, format=None, tz=None, lang=None):
 
@@ -74,6 +81,17 @@ def dumb_i18n(text, lang):
             return split_text[0]
     
     return str(text)
+
+def normalize_city_names(data):
+    venue = data.get('order', {}).get('event', {}).get('venue', {})
+    city = venue.get('city', {})
+
+    if not isinstance(city, dict):
+        return
+
+    city_name = city.get('name')
+    if isinstance(city_name, str):
+        city['name'] = CITY_NAMES.get(city_name, {'ru': city_name})
 
 def money_stringify(money):
     if isinstance(money, Money):
@@ -143,6 +161,8 @@ def render_template(template_path, data_path, output_path=None):
     
     with open(data_path, 'r', encoding='utf-8') as f:
         data = json.load(f)
+
+    normalize_city_names(data)
     
     if 'request' in data:
         data['request'] = MockRequest(data['request']['registry']['settings']['host_url'])

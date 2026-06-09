@@ -2,16 +2,20 @@
   "request": {
     "registry": {
       "settings": {
-        "host_url": "./"
+        "host_url": ""
       }
     }
   },
+  
   "order": {
     "settings": {
       "invitation": false
     },
     "number": "0000000000",
     "event": {
+      "title":{
+        "text": "Концерт группы 'Пример'"
+      },
       "lifetime": {
         "start": "20:00",
         "end": "2024-12-25T23:00:00+03:00"
@@ -21,8 +25,9 @@
       },
       "venue": {
         "name": "Любая площадка",
+        "address":"Любая улица, любой дом",
         "city": {
-          "name": ""
+          "name": "Moscow"
         }
       },
       "age_rating": 18
