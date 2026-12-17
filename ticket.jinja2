@@ -6,6 +6,12 @@
     <meta name="wkhtmltopdf" content="margin=0" />
     <title>Билет</title>
     <style>
+        /*
+         * Макет: 1240 x 1754 px, страница: 794 x 1123 px (коэффициент 0.6403).
+         * Типографика (Manrope Bold), макет -> страница:
+         *   10/12.5 -> 6.4/8      12/15 -> 7.68/9.6     16/20 -> 10.25/12.8
+         *   20/25   -> 12.8/16    28/35 -> 17.93/22.41
+         */
         @font-face {
             font-family: "Manrope Bold";
             src: url("{{ request.registry.settings.host_url }}/static/fonts/Manrope-Bold.ttf");
@@ -17,228 +23,211 @@
             margin: 0;
             font-family: "Manrope Bold";
             font-weight: 700;
-            color: #393551;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: -0.015em;
         }
-
 
         .wrap {
             position: absolute;
+            top: 0;
+            left: 0;
             width: 794px;
             height: 1123px;
             overflow: hidden;
         }
 
         .bg {
-            width: 100%;
-        }
-
-        .bg-template {
-            width: 100%;
-            pointer-events: none;
             position: absolute;
-            z-index: 100;
             top: 0;
             left: 0;
-            opacity: 0.3;
+            width: 794px;
+            height: 1123px;
         }
 
-        .qrcode {
-            width: 100%;
-            height: 100%;
+        .f-10 {
+            font-size: 6.4px;
+            line-height: 8px;
         }
 
-        .qrcode-box {
+        .f-12 {
+            font-size: 7.68px;
+            line-height: 9.6px;
+        }
+
+        .f-16 {
+            font-size: 10.25px;
+            line-height: 12.8px;
+        }
+
+        .f-20 {
+            font-size: 12.8px;
+            line-height: 16px;
+        }
+
+        .f-28 {
+            font-size: 17.93px;
+            line-height: 22.41px;
+        }
+
+        /* Верхний блок: заказ, дата, площадка */
+        .event-info {
             position: absolute;
-            bottom: 88px;
-            right: 42px;
-            width: 99px;
-            height: 99px;
-            background-color: #fff;
+            top: 48.7px;
+            left: 32px;
+            width: 586px;
         }
 
-        .barcode {
-            width: 100%;
-            height: 100%;
+        .event-date,
+        .event-place {
+            margin-top: 8px;
         }
 
-        .barcode-box {
-            position: absolute;
-            overflow: hidden;
-            background-color: #fff;
-            -webkit-transform: rotate(-90deg);
-            -webkit-transform-origin: left top;
-            top: 455px;
-            left: 42px;
-            width: 187px;
-            height: 99px;
+        .event-address {
+            margin-top: -1.3px;
         }
 
-        .font-1 {
-            text-transform: uppercase;
-            font-size: 8px;
-            line-height: 10px;
-        }
-
-        .font-2 {
-            text-transform: uppercase;
-            font-size: 10px;
-            line-height: 10px;
-        }
-
-        .font-3 {
-            text-transform: uppercase;
-            font-size: 14px;
-            line-height: 15px;
-        }
-
-        .font-4 {
-            text-transform: uppercase;
-            font-size: 17px;
-            line-height: 1;
-        }
-
-        .order-info {
-            max-width: 200px;
-            position: absolute;
-            left: 31px;
-            top: 49px;
-        }
-
-        .order-number {
-            margin-bottom: 30px;
-        }
-
+        /* Цена */
         .order-price {
-            margin-bottom: 32px;
-        }
-
-        .set-title {
-            margin-bottom: 10px;
-        }
-
-        .discount-refund {
-            max-width: 219px;
             position: absolute;
-            right: 30px;
-            top: 346px;
-            text-align: right;
+            top: 595.5px;
+            left: 32px;
+            width: 380px;
+            white-space: nowrap;
+        }
+
+        /* Категория, место, тариф, скидка */
+        .ticket-info {
+            position: absolute;
+            top: 640.3px;
+            left: 32px;
+            width: 200px;
+        }
+
+        .seat-tariff,
+        .discount {
+            margin-top: 10.2px;
+        }
+
+        .discount {
+            width: 215px;
         }
 
         .lk-link {
             color: inherit;
         }
 
-        .bottom-box {
+        /* QR-код */
+        .qrcode-box {
             position: absolute;
-            left: 147px;
-            width: 500px;
-            bottom: 29px;
+            top: 39px;
+            left: 650.5px;
+            width: 104.5px;
+            height: 104.5px;
+            background-color: #fff;
+        }
+
+        .qrcode {
+            display: block;
+            width: 104.5px;
+            height: 104.5px;
+        }
+
+        /* Штрихкод (повёрнут на 90°) */
+        .barcode-box {
+            position: absolute;
+            top: 586.5px;
+            left: 650.5px;
+            width: 104.5px;
+            height: 185px;
+            overflow: hidden;
+            background-color: #fff;
+        }
+
+        /*
+         * Только -webkit-transform (wkhtmltopdf / старый WebKit).
+         * Картинка 185x104.5 поворачивается на 90° вокруг левого верхнего угла
+         * и сдвигается вправо на свою высоту, чтобы встать ровно в .barcode-box.
+         */
+        .barcode {
+            position: absolute;
+            top: 0;
+            left: 104.5px;
+            width: 185px;
+            height: 104.5px;
+            -webkit-transform-origin: 0 0;
+            -webkit-transform: rotate(90deg);
+        }
+
+        .ticket-numbers {
+            position: absolute;
+            top: 783px;
+            right: 32px;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        /* Нижний юридический блок */
+        .legal-info {
+            position: absolute;
+            top: 1061px;
+            left: 141px;
+            right: 141px;
             text-align: center;
-        }
-
-        .ticket-serial-number {
-            position: absolute;
-            left: 32px;
-            top: 474px;
-        }
-
-        .barcode-number {
-            position: absolute;
-            left: 32px;
-            top: 487px;
-        }
-
-        .event-info {
-            position: absolute;
-            left: 32px;
-            top: 959px;
-            max-width: 320px;
-        }
-
-        .event-date {
-            margin-bottom: 2px;
-        }
-
-        .event-time {
-            margin-bottom: 11px;
-        }
-
-        .event-place {
-            margin-bottom: 4px;
         }
     </style>
 </head>
 
 <body>
     <div class="wrap">
-        <img class="bg" src="{{ request.registry.settings.host_url }}/static/images/63ca500a1b2722f1fee1cb48-new.png" />
-
-        <div class="order-info font-3">
-            <div class="order-number"> Заказ №{{ order.number }}</div>
-            <div class="order-price">
-                {% if order.settings.invitation %}ПРИГЛАШЕНИЕ{% elif not ticket_price
-                %}БЕСПЛАТНО{% else %}{{ ticket_price|money_stringify }}{% endif %}
-            </div>
-            <div class="order-set">
-                <div class="set-title">{{ ticket.set.name|dumb_i18n("ru") }}</div>
-                <div class="seat-tariff">
-                    {% if ticket.seat %} РЯД {{ ticket.seat.row }}, МЕСТО {{
-                    ticket.seat.number }} {% endif %} {% if tariff_name %}
-                    <br />
-                    ТАРИФ:{{ tariff_name|dumb_i18n("ru") }} {% endif %}
-                </div>
-                <div></div>
-            </div>
-        </div>
+        <img class="bg"
+            src="{{ request.registry.settings.host_url }}/static/images/5d5c0968a830efb1075070f6-background.png" />
 
         <div class="event-info">
-            <div class="event-date font-4">
-                {{ order.event.lifetime.start | format_datetime('{:%-d %B %Y}',
-                order.event.d.timezone, "ru") }}
+            <div class="order-number f-20">Заказ №{{ order.number }}</div>
+
+            <div class="event-date f-28">
+                {{ order.event.lifetime.start | format_datetime('{:%-d %B %Y}', order.event.d.timezone, "ru") }}
+            </div>
+            <div class="event-time f-20">
+                Начало в {{ order.event.lifetime.start | format_datetime('{:%H:%M}', order.event.d.timezone, "ru") }}
             </div>
 
-            <div class="event-time font-3">
-                НАЧАЛО В {{ order.event.lifetime.start | format_datetime('{: %H:%M}',
-                order.event.d.timezone, "ru") }}
-            </div>
-
-            <div class="event-place font-4">{{ order.event.venue.name|dumb_i18n('ru') }}</div>
-
-            <div class="event-adress font-2">АДРЕС: {{ order.event.venue.city.name.get(lang,
-                order.event.venue.city.name.get('ru','')) }}, {{
-                order.event.venue.address|dumb_i18n(lang) }}.
+            <div class="event-place f-28">{{ order.event.venue.name|dumb_i18n('ru') }}</div>
+            <div class="event-address f-16">
+                Адрес: {{ order.event.venue.city.name.get(lang, order.event.venue.city.name.get('ru', '')) }},
+                {{ order.event.venue.address|dumb_i18n(lang) }}
             </div>
         </div>
 
-        <div class="discount-refund font-1">
-            {% if ticket.order.vars.find_ticket_info(ticket.id).discount and not
-            order.settings.invitation %}
+        <div class="order-price f-20">
+            {% if order.settings.invitation %}Приглашение{% elif not ticket_price %}Бесплатно{% else %}{{ ticket_price|money_stringify }}{% endif %}
+        </div>
 
-            Этот билет куплен со скидкой {{
-            ticket.order.vars.find_ticket_info(ticket.id).discount | money_stringify
-            }} и вернуть деньги за него получится только в случае отмены или
-            переноса мероприятия. В соответствии с ФЗ №193 от 18.07.2019
+        <div class="ticket-info">
+            <div class="set-title f-20">{{ ticket.set.name|dumb_i18n("ru") }}</div>
 
-            {% endif %} {% if not
-            ticket.order.vars.find_ticket_info(ticket.id).discount and not
-            order.settings.invitation %}
-
-            ОФОРМИТЬ ВОЗВРАТ<br />
-            <a class="lk-link" href="https://customer.ticketscloud.com">customer.ticketscloud.com</a>
-
+            {% if ticket.seat or tariff_name %}
+            <div class="seat-tariff f-20">
+                {% if ticket.seat %}<div>Ряд {{ ticket.seat.row }}, место {{ ticket.seat.number }}</div>{% endif %}
+                {% if tariff_name %}<div>Тариф: {{ tariff_name|dumb_i18n("ru") }}</div>{% endif %}
+            </div>
             {% endif %}
-        </div>
 
-        <div class="bottom-box font-1">
-            <div class="poweredby">Powered by Ticketscloud www.ticketscloud.com</div>
-            <div class="org-legal-info">
-                Организатор {{ legal.detail.name|dumb_i18n("ru") }}, {{
-                legal.detail.address|dumb_i18n("ru") }} ИНН {{ legal.detail.inn }},
-                ОГРН {{ legal.detail.ogrn }}
+            {% set discount = ticket.order.vars.find_ticket_info(ticket.id).discount %}
+            {% if discount and not order.settings.invitation %}
+            <div class="discount f-12">
+                Этот билет куплен со скидкой {{ discount|money_stringify }},
+                и вернуть деньги за него получится только
+                в случае отмены или переноса мероприятия.
+                В соответствии с ФЗ №193 от 18.07.2019
             </div>
-            <div class="print-time">
-                ВРЕМЯ ПЕЧАТИ: {{ order.created_at.strftime('%d.%m.%Y %H:%M') }}
+            {% elif not order.settings.invitation %}
+            <div class="discount f-12">
+                Оформить возврат<br />
+                <a class="lk-link" href="https://customer.ticketscloud.com">customer.ticketscloud.com</a>
             </div>
+            {% endif %}
         </div>
 
         <div class="qrcode-box">
@@ -249,8 +238,23 @@
             <img class="barcode" src="{{ ticket|gen_barcode(False) }}" alt="barcode" />
         </div>
 
-        <div class="ticket-serial-number font-2">Серия {{ ticket.serial }} №{{ ticket.number }} </div>
-        <div class="barcode-number font-2">{{ ticket.barcode }}</div>
+        <div class="ticket-numbers f-16">
+            <div>Серия {{ ticket.serial }} №{{ ticket.number }}</div>
+            <div>{{ ticket.barcode }}</div>
+        </div>
+
+        <div class="legal-info f-10">
+            <div>Powered by Ticketscloud www.ticketscloud.com</div>
+            <div>
+                Продавец: ООО "Тикетсклауд", 127051, г. Москва, вн. тер. г. муниципальный округ Тверской,
+                б-р Петровский, д. 12, стр. 3, ИНН 7703459471
+            </div>
+            <div>
+                Организатор: {{ legal.detail.name|dumb_i18n("ru") }}, {{ legal.detail.address|dumb_i18n("ru") }},
+                ИНН {{ legal.detail.inn }}, ОГРН {{ legal.detail.ogrn }}
+            </div>
+            <div>Время печати:  {{ order.created_at | format_datetime('{:%d.%m.%Y %H:%M}', order.event.d.timezone) }}</div>
+        </div>
     </div>
 </body>
 

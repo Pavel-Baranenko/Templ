@@ -1,2 +1,8 @@
 output.html
 mock.html
+
+# Images are not stored in the repo, the folders are kept via .gitkeep
+static/images/*
+!static/images/.gitkeep
+files/*
+!files/.gitkeep
